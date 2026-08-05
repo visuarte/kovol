@@ -4,3 +4,8 @@ kovol_auditoria.log
 kovol_state.json
 kovol_db.json
 .DS_Store
+mapicp.json
+skills/
+plugins/
+data/
+tmp/
