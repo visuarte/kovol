@@ -10,20 +10,20 @@ use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
 
 const ARCHIVO_DB: &str = "kovol_db.json";
 
-#[derive(Serialize, Deserialize, Clone)]
-struct Cliente {
-    nombre: String,
-    empresa: String,
-    activo: bool,
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Cliente {
+    pub nombre: String,
+    pub empresa: String,
+    pub activo: bool,
 }
 
 #[derive(Serialize, Deserialize)]
-struct ClienteManager {
-    base_datos: HashMap<String, Cliente>,
+pub struct ClienteManager {
+    pub base_datos: HashMap<String, Cliente>,
 }
 
 impl ClienteManager {
-    fn new() -> Self {
+    pub fn new() -> Self {
         if let Ok(file) = File::open(ARCHIVO_DB) {
             let reader = BufReader::new(file);
             if let Ok(manager) = serde_json::from_reader(reader) {
@@ -45,10 +45,59 @@ impl ClienteManager {
         manager
     }
 
-    fn guardar_en_disco(&self) -> Result<(), String> {
+    pub fn guardar_en_disco(&self) -> Result<(), String> {
         let file = File::create(ARCHIVO_DB).map_err(|e| e.to_string())?;
         serde_json::to_writer_pretty(file, &self).map_err(|e| e.to_string())?;
         Ok(())
+    }
+
+    pub fn listar(&self) -> Vec<(String, Cliente)> {
+        let mut clientes: Vec<_> = self.base_datos.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        clientes.sort_by(|a, b| a.0.cmp(&b.0));
+        clientes
+    }
+
+    pub fn obtener(&self, id: &str) -> Option<&Cliente> {
+        self.base_datos.get(id)
+    }
+
+    pub fn crear(&mut self, id: String, nombre: String, empresa: String) -> Result<(), String> {
+        if self.base_datos.contains_key(&id) {
+            return Err("ID ya existe".to_string());
+        }
+        self.base_datos.insert(id, Cliente { nombre, empresa, activo: true });
+        self.guardar_en_disco()
+    }
+
+    pub fn actualizar(&mut self, id: &str, nombre: String, empresa: String) -> Result<(), String> {
+        match self.base_datos.get_mut(id) {
+            Some(c) => {
+                c.nombre = nombre;
+                c.empresa = empresa;
+                self.guardar_en_disco()
+            }
+            None => Err("ID no existe".to_string()),
+        }
+    }
+
+    pub fn inactivar(&mut self, id: &str) -> Result<(), String> {
+        match self.base_datos.get_mut(id) {
+            Some(c) => {
+                c.activo = false;
+                self.guardar_en_disco()
+            }
+            None => Err("ID no existe".to_string()),
+        }
+    }
+
+    pub fn eliminar(&mut self, id: &str) -> Result<(), String> {
+        match self.base_datos.remove(id) {
+            Some(_) => {
+                self.guardar_en_disco()?;
+                Ok(())
+            }
+            None => Err("ID no existe".to_string()),
+        }
     }
 }
 
@@ -232,7 +281,6 @@ fn menu_clientes(manager: Arc<Mutex<ClienteManager>>, auditoria: Arc<Mutex<RingB
 
 pub fn arrancar_gestor() {
     let manager = std::sync::Arc::new(std::sync::Mutex::new(ClienteManager::new()));
-    // Nota: Si tu RingBuffer requiere tamaño (ej: new(100)), añádelo dentro del paréntesis.
     let auditoria = std::sync::Arc::new(std::sync::Mutex::new(RingBuffer::new()));
     menu_clientes(manager, auditoria);
 }
@@ -269,7 +317,6 @@ mod tests {
             base_datos: HashMap::new(),
         };
 
-        // 1. CREATE
         manager.base_datos.insert("test_1".to_string(), Cliente {
             nombre: "Diego".to_string(),
             empresa: "MAPICP".to_string(),
@@ -277,19 +324,16 @@ mod tests {
         });
         assert!(manager.base_datos.contains_key("test_1"), "El cliente debería existir");
 
-        // 2. READ & UPDATE
         if let Some(cliente) = manager.base_datos.get_mut("test_1") {
             cliente.empresa = "KOVOL".to_string();
         }
         assert_eq!(manager.base_datos.get("test_1").unwrap().empresa, "KOVOL", "La empresa no se actualizó");
 
-        // 3. INACTIVAR (Baja lógica)
         if let Some(cliente) = manager.base_datos.get_mut("test_1") {
             cliente.activo = false;
         }
         assert_eq!(manager.base_datos.get("test_1").unwrap().activo, false, "El cliente debería estar inactivo");
 
-        // 4. DELETE (Purgar)
         manager.base_datos.remove("test_1");
         assert!(!manager.base_datos.contains_key("test_1"), "El cliente debería haber sido purgado");
     }
@@ -298,7 +342,6 @@ mod tests {
     fn test_ring_buffer_limite() {
         let mut rb = RingBuffer::new();
         
-        // Inyectamos 150 elementos en un buffer de 100
         for i in 0..150 {
             rb.push(i);
         }
