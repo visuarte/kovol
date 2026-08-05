@@ -9,7 +9,7 @@ description = "El lenguaje transaccional inspirado en Mainframe con el rendimien
 axum = "0.8"
 chrono = { version = "0.4.45", features = ["serde"] }
 crossterm = "0.29.0"
-rust_decimal = { version = "1.42.1", features = ["serde-with-str"] }
+rust_decimal = { version = "1.42.1", features = ["serde"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 tokio = { version = "1", features = ["full"] }
