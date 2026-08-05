@@ -1,0 +1,5 @@
+/target/
+**/*.rs.bk
+kovol_auditoria.log
+kovol_state.json
+kovol_db.json
