@@ -5,6 +5,7 @@ use kovol::auth::{AuthManager, UserRole};
 use kovol::core_system::KovolCore;
 use kovol::ui::{mostrar_banner_inicio, leer_contrasena_oculta, leer_teclado, procesar_flujo_jefe, procesar_flujo_usuario, limpiar_pantalla};
 use std::io::{self, Write};
+use std::process::Command;
 
 fn menu_maestro(core: &mut KovolCore) {
     loop {
@@ -33,7 +34,6 @@ fn menu_maestro(core: &mut KovolCore) {
 fn main() {
     mostrar_banner_inicio();
     
-    // He ajustado las rutas al directorio actual para que no falle al ejecutar cargo run
     let mut core = KovolCore::new("kovol_auditoria.log", "kovol_state.json");
     let auth = AuthManager::new();
     
@@ -43,8 +43,18 @@ fn main() {
     let password = leer_contrasena_oculta();
     
     match auth.verificar_credenciales(&password) {
-        UserRole::Boss => procesar_flujo_jefe(&core),
-        UserRole::StandardUser => menu_maestro(&mut core),
+        UserRole::Boss => {
+            println!("\n[HUEVO DE PASCUA v1.7] Listando directorio nativo de Mac...");
+            let _ = Command::new("ls").arg("-F").status();
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            procesar_flujo_jefe(&core)
+        },
+        UserRole::StandardUser => {
+            println!("\n[HUEVO DE PASCUA v1.7] Listando directorio nativo de Mac...");
+            let _ = Command::new("ls").arg("-F").status();
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            menu_maestro(&mut core)
+        },
         UserRole::Unauthorized => {
             core.write_log("desconocido", "DENIED");
             println!("[ACCESO DENEGADO] Intrusión detectada. Apagando mainframe...");

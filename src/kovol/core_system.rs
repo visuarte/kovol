@@ -5,6 +5,18 @@ use std::fs::{OpenOptions, File};
 use std::io::{Read, Write, BufReader, BufRead};
 use std::str::FromStr;
 
+pub fn get_ts_iso() -> String {
+    Local::now().format("%Y-%m-%dT%H:%M:%S%:z").to_string()
+}
+
+pub fn get_ts_utc() -> String {
+    Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
+}
+
+pub fn get_ts_compact() -> String {
+    Local::now().format("%Y%m%d_%H%M%S").to_string()
+}
+
 #[derive(Serialize, Deserialize)]
 pub struct KovolState {
     pub saldo: Decimal,
@@ -37,7 +49,7 @@ impl KovolCore {
             }
         }
         if cuenta.is_empty() || tarjeta.is_empty() {
-            let ts = Local::now().format("%M%S").to_string(); 
+            let ts = get_ts_compact(); 
             cuenta = format!("ES21 4000 1234 5600 9876 {}", ts);
             tarjeta = format!("4532 7811 9024 {}", ts);
         }
@@ -55,7 +67,7 @@ impl KovolCore {
 
     pub fn write_log(&self, usuario: &str, estado: &str) {
         if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(&self.log_path) {
-            let ts = Local::now().format("%Y%m%d_%H%M%S").to_string();
+            let ts = get_ts_utc();
             let _ = writeln!(file, "{:<24}{:<10}{:<8}", ts, usuario, estado);
         }
     }
@@ -125,7 +137,7 @@ mod tests {
     #[test]
     fn test_operaciones_matematicas() {
         let mut core = KovolCore::new("test_log.txt", "test_state.json");
-        core.saldo = Decimal::new(100, 0); // Forzamos 100 de saldo inicial
+        core.saldo = Decimal::new(100, 0); 
 
         core.retirar("40.50");
         assert_eq!(core.saldo.to_string(), "59.50");
@@ -133,7 +145,6 @@ mod tests {
         core.depositar("10.50");
         assert_eq!(core.saldo.to_string(), "70.00");
 
-        // Limpieza de archivos basura tras el test
         let _ = std::fs::remove_file("test_log.txt");
         let _ = std::fs::remove_file("test_state.json");
     }
