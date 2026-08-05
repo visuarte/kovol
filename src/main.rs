@@ -1,9 +1,7 @@
-mod kovol;
-mod clientes;
-
-use kovol::auth::{AuthManager, UserRole};
-use kovol::core_system::KovolCore;
-use kovol::ui::{mostrar_banner_inicio, leer_contrasena_oculta, leer_teclado, procesar_flujo_jefe, procesar_flujo_usuario, limpiar_pantalla};
+use kovol_rust::kovol::auth::{AuthManager, UserRole};
+use kovol_rust::kovol::core_system::KovolCore;
+use kovol_rust::kovol::ui::{mostrar_banner_inicio, leer_contrasena_oculta, leer_teclado, procesar_flujo_jefe, procesar_flujo_usuario, limpiar_pantalla};
+use kovol_rust::clientes;
 use std::io::{self, Write};
 use std::process::Command;
 

@@ -6,10 +6,13 @@ license = "MIT"
 authors = ["Diego Gómez García <visuarte.creativos@gmail.com>"]
 description = "El lenguaje transaccional inspirado en Mainframe con el rendimiento de Rust."
 [dependencies]
-chrono = "0.4.45"
+axum = "0.8"
+chrono = { version = "0.4.45", features = ["serde"] }
 crossterm = "0.29.0"
-rust_decimal = "1.42.1"
+rust_decimal = { version = "1.42.1", features = ["serde-with-str"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs"] }
 
 
