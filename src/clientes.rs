@@ -8,11 +8,6 @@ use std::time::Instant;
 use crossterm::event::{self, Event, KeyCode, KeyModifiers, KeyEventKind};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
 
-
-
-
-
-const VERSION: &str = "3.2";
 const ARCHIVO_DB: &str = "kovol_db.json";
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -102,42 +97,6 @@ fn leer_campo_interactivo(prompt: &str) -> Option<String> {
             }
         }
     }
-}
-
-fn leer_contrasena_oculta() -> String {
-    let mut contrasena = String::new();
-    enable_raw_mode().unwrap();
-    loop {
-        if let Ok(Event::Key(key_event)) = event::read() {
-            if key_event.kind == KeyEventKind::Press {
-                match key_event.code {
-                    KeyCode::Enter => {
-                        disable_raw_mode().unwrap();
-                        println!();
-                        break;
-                    }
-                    KeyCode::Char('c') if key_event.modifiers.contains(KeyModifiers::CONTROL) => {
-                        disable_raw_mode().unwrap();
-                        return String::new();
-                    }
-                    KeyCode::Backspace => {
-                        if !contrasena.is_empty() {
-                            contrasena.pop();
-                            print!("\x1b[D \x1b[D");
-                            io::stdout().flush().unwrap();
-                        }
-                    }
-                    KeyCode::Char(c) => {
-                        contrasena.push(c);
-                        print!("*");
-                        io::stdout().flush().unwrap();
-                    }
-                    _ => {}
-                }
-            }
-        }
-    }
-    contrasena
 }
 
 fn registrar_cliente(manager: &Mutex<ClienteManager>, auditoria: &mut RingBuffer<String>) {

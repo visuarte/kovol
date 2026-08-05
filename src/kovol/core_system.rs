@@ -5,10 +5,6 @@ use std::fs::{OpenOptions, File};
 use std::io::{Read, Write, BufReader, BufRead};
 use std::str::FromStr;
 
-pub fn get_ts_iso() -> String {
-    Local::now().format("%Y-%m-%dT%H:%M:%S%:z").to_string()
-}
-
 pub fn get_ts_utc() -> String {
     Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
 }
